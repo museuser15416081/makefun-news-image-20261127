@@ -1,23 +1,11 @@
-import * as fs from 'fs';
-import * as path from 'path';
+import { copyFile, mkdir } from "node:fs/promises";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 
-function main() {
-  const entryPath = path.join(__dirname, 'entry.png');
-  const outputDir = process.env.MAKEFUN_OUTPUT_DIR || '/output';
-  const outputPath = path.join(outputDir, 'entry.png');
+const here = dirname(fileURLToPath(import.meta.url));
+const destination = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 
-  if (!fs.existsSync(entryPath)) {
-    console.error(`entry.png is missing: ${entryPath}`);
-    process.exit(1);
-  }
-
-  if (!fs.existsSync(outputDir)) {
-    fs.mkdirSync(outputDir, { recursive: true });
-    console.log(`Created output directory: ${outputDir}`);
-  }
-
-  fs.copyFileSync(entryPath, outputPath);
-  console.log(`Copied ${entryPath} -> ${outputPath}`);
-}
-
-main();
+await mkdir(destination, { recursive: true });
+const target = join(destination, "entry.png");
+await copyFile(join(here, "entry.png"), target);
+console.log(`Placed entry.png in ${target}`);
